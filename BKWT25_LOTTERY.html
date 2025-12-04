@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BD KIITIANS - Player Auction Lottery</title>
+
+  <!-- Premium fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#071028;
+      --card:#0f1724;
+      --accent:#d53f2a; /* bangladeshi red-ish */
+      --accent-2:#0fb27a; /* green */
+      --muted: #9aa8b2;
+      --glass: rgba(255,255,255,0.04);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;padding:28px;font-family:Poppins,system-ui,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,#021226 0%, #071028 60%);color:#e6eef6;
+      -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+    }
+
+    .container{max-width:1100px;margin:0 auto}
+    header{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+    .logo{width:72px;height:72px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(5,10,20,0.6)}
+    .logo h1{font-family:'Playfair Display',serif;margin:0;font-size:22px}
+    header h2{margin:0;font-weight:600}
+    header p{margin:0;color:var(--muted);font-size:13px}
+
+    .grid{display:grid;grid-template-columns:360px 1fr;gap:20px}
+
+    /* left sidebar */
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), var(--glass));padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,12,0.6)}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input[type=text],textarea,select{width:100%;padding:10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.06);color:inherit;font-size:14px}
+    textarea{min-height:120px;resize:vertical}
+    .row{display:flex;gap:10px;margin-bottom:10px}
+    button{cursor:pointer;border:0;padding:10px 12px;border-radius:10px;font-weight:600}
+
+    .btn-primary{background:linear-gradient(90deg,var(--accent),#ff6b45);color:white}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    .btn-success{background:linear-gradient(90deg,var(--accent-2),#2ad6a4);color:#03211a}
+    .small{padding:8px 10px;font-size:13px}
+
+    /* right area */
+    .panel h3{margin:0 0 10px 0;font-family:'Playfair Display',serif}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+
+    .stage{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+    .ticker{font-size:22px;font-weight:700;letter-spacing:1px;padding:10px 16px;border-radius:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);min-width:260px;text-align:center}
+    .sub{color:var(--muted);font-size:13px;margin-top:8px}
+
+    .lists{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+    .box{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px;min-height:140px;overflow:auto}
+    ul{list-style:none;padding:0;margin:0}
+    li{padding:8px;border-bottom:1px dashed rgba(255,255,255,0.03);display:flex;justify-content:space-between;align-items:center}
+    li .meta{color:var(--muted);font-size:13px}
+
+    .history{margin-top:16px}
+
+    footer{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
+
+    /* animations */
+    .rolling{animation:slot 1.2s steps(12) infinite}
+    @keyframes slot{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+
+    @media (max-width:980px){.grid{grid-template-columns:1fr} .logo h1{font-size:18px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo"><h1>BD<br>KIITIANS</h1></div>
+      <div>
+        <h2>Player Auction — Lottery</h2>
+        <p>প্রিমিয়াম UI — প্রতিটি নাম একবারই আসবে। Local persistence & Export।</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div>
+        <div class="panel">
+          <h3>ক্যাটাগরি ও প্লেয়ার অ্যাড করা</h3>
+          <label for="categoryName">নতুন ক্যাটাগরি নাম</label>
+          <div class="row"><input id="categoryName" type="text" placeholder="উদাহরণ: Football - Forwards"><button id="addCat" class="btn-primary small">অ্যাড করুন</button></div>
+
+          <label for="catSelect">ক্যাটাগরি সিলেক্ট করুন</label>
+          <select id="catSelect"></select>
+
+          <label for="players">একই লাইনে এক বা একাধিক নাম বা নতুন লাইন দিয়ে পেস্ট করুন</label>
+          <textarea id="players" placeholder="প্রতিটি নাম নতুন লাইনে দিন — Paste/Type names, one per line"></textarea>
+          <div class="row">
+            <button id="addPlayers" class="btn-success">প্লেয়ার যোগ করুন</button>
+            <button id="clearPlayers" class="btn-ghost">ক্লিয়ার ইনপুট</button>
+          </div>
+
+          <label>অপশনস</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="importSample" class="btn-ghost small">সেম্পল ইম্পোর্ট</button>
+            <button id="exportAll" class="btn-ghost small">Export Winners CSV</button>
+            <button id="resetAll" class="btn-ghost small">Reset All</button>
+          </div>
+
+          <hr style="margin:12px 0;border:0;border-top:1px solid rgba(255,255,255,0.03)">
+          <p style="color:var(--muted);font-size:13px">ডাটাগুলো লোকাল স্টোরেজে সংরক্ষিত থাকবে — ব্রাউজার রিফ্রেশ করলেও তালিকা থাকবে।</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <h3>লটারি স্টেজ</h3>
+          <div class="controls">
+            <button id="drawOne" class="btn-primary">Draw One</button>
+            <button id="drawFive" class="btn-success">Draw 5</button>
+            <button id="drawAll" class="btn-ghost">Draw All</button>
+            <button id="resetCat" class="btn-ghost">Reset Category</button>
+            <select id="speed" style="padding:8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.06);color:inherit">
+              <option value="800">Fast</option>
+              <option value="1400" selected>Normal</option>
+              <option value="2400">Slow</option>
+            </select>
+          </div>
+
+          <div class="stage">
+            <div id="ticker" class="ticker">— অপেক্ষা করুন —</div>
+            <div class="sub">প্রদর্শিত নাম সিলেক্ট হলে সেটি আর পুলে থাকবে না।</div>
+          </div>
+
+          <div class="lists">
+            <div class="box">
+              <h4 style="margin-top:0">Available</h4>
+              <ul id="availableList"></ul>
+            </div>
+            <div class="box">
+              <h4 style="margin-top:0">Winners / Picked</h4>
+              <ul id="winnersList"></ul>
+            </div>
+          </div>
+
+          <div class="history">
+            <h4 style="margin:0 0 8px 0">History</h4>
+            <div id="historyBox" class="box" style="min-height:80px"></div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <footer>Made for <strong>BD KIITIANS Winter Tournament 2025</strong> — Need tweaks? বলুন।</footer>
+  </div>
+
+  <script>
+    // Small client-side app
+    // Data schema in localStorage: { categories: { "catName": { pool: [...], winners: [...] } } }
+
+    const LS_KEY = 'bdkiitians_lottery_v1';
+
+    // Utilities
+    function saveState(state){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+    function loadState(){ try{ return JSON.parse(localStorage.getItem(LS_KEY))||{categories:{}} }catch(e){return {categories:{}}} }
+
+    function renderCategoryOptions(){ const sel = document.getElementById('catSelect'); sel.innerHTML='';
+      const state = loadState(); const cats = Object.keys(state.categories);
+      if(cats.length===0){ const o = document.createElement('option'); o.value=''; o.textContent='-- কোনো ক্যাটাগরি নেই --'; sel.appendChild(o); return }
+      cats.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o) });
+      sel.value = cats[0];
+    }
+
+    function renderLists(){ const sel = document.getElementById('catSelect'); const cat = sel.value; const state = loadState();
+      const av = document.getElementById('availableList'); const win = document.getElementById('winnersList'); const hist = document.getElementById('historyBox');
+      av.innerHTML=''; win.innerHTML=''; hist.innerHTML='';
+      if(!cat || !state.categories[cat]) return;
+      const {pool,winners,history=[]} = state.categories[cat];
+      pool.forEach((name,i)=>{ const li=document.createElement('li'); li.textContent=name; const m=document.createElement('span'); m.className='meta'; m.textContent=''; li.appendChild(m); av.appendChild(li) });
+      winners.forEach((name,i)=>{ const li=document.createElement('li'); li.innerHTML = `<span>${name}</span><span class="meta">#${i+1}</span>`; win.appendChild(li) });
+      if(history.length) history.slice().reverse().forEach(h=>{ const p=document.createElement('div'); p.style.padding='6px 0'; p.textContent = `${new Date(h.t).toLocaleString()} — ${h.name}`; hist.appendChild(p) })
+    }
+
+    function ensureCategory(name){ const state = loadState(); if(!state.categories[name]){ state.categories[name] = { pool:[], winners:[], history:[] }; saveState(state) } }
+
+    // Fisher-Yates shuffle for fair randomness
+    function pickRandomOnce(catName){ const state = loadState(); const cat = state.categories[catName]; if(!cat) return null; if(cat.pool.length===0) return null;
+      // pick random index
+      const i = Math.floor(Math.random()*cat.pool.length);
+      const name = cat.pool.splice(i,1)[0]; cat.winners.push(name); cat.history.push({t:Date.now(), name}); saveState(state); return name; }
+
+    // UI actions
+    document.getElementById('addCat').addEventListener('click', ()=>{
+      const v = document.getElementById('categoryName').value.trim(); if(!v){ alert('ক্যাটাগরি নাম দিন'); return }
+      const state = loadState(); if(state.categories[v]){ alert('এই নামের ক্যাটাগরি আগেই আছে'); return }
+      state.categories[v] = { pool:[], winners:[], history:[] }; saveState(state); document.getElementById('categoryName').value=''; renderCategoryOptions(); renderLists();
+    });
+
+    document.getElementById('addPlayers').addEventListener('click', ()=>{
+      const raw = document.getElementById('players').value.trim(); if(!raw){ alert('কোনো নাম দেয়া হয়নি'); return }
+      const sel = document.getElementById('catSelect'); const cat = sel.value; if(!cat){ alert('প্রথমে ক্যাটাগরি নির্বাচন করুন'); return }
+      const lines = raw.split(/\r?\n|,|;/).map(s=>s.trim()).filter(Boolean);
+      const state = loadState(); ensureCategory(cat);
+      // avoid duplicates: combine with existing pool and winners
+      const existing = new Set([...(state.categories[cat].pool||[]), ...(state.categories[cat].winners||[])]);
+      const added=[];
+      lines.forEach(n=>{ if(!existing.has(n)){ state.categories[cat].pool.push(n); existing.add(n); added.push(n) } });
+      saveState(state);
+      document.getElementById('players').value=''; renderLists(); if(added.length) alert(added.length+' জন যোগ হয়েছে')
+    });
+
+    document.getElementById('clearPlayers').addEventListener('click', ()=>{ document.getElementById('players').value=''; });
+
+    document.getElementById('catSelect').addEventListener('change', renderLists);
+
+    // Draw functions
+    async function spinAndPick(cat, count=1, speed=1400){ const ticker = document.getElementById('ticker'); const state = loadState(); const c = state.categories[cat]; if(!c) return;
+      const picks = [];
+      for(let j=0;j<count;j++){
+        if(c.pool.length===0) break;
+        const start = Date.now(); const duration = Number(document.getElementById('speed').value)||speed;
+        // create a rolling visual — sample names
+        const endTime = Date.now()+duration;
+        while(Date.now()<endTime){ const sample = c.pool[Math.floor(Math.random()*c.pool.length)]; ticker.textContent = sample; await new Promise(r=>setTimeout(r, Math.max(30, Math.random()*120))); }
+        const picked = pickRandomOnce(cat);
+        if(picked) picks.push(picked);
+        // small celebration animation
+        ticker.textContent = picked||'---';
+        await new Promise(r=>setTimeout(r,220));
+        renderLists();
+      }
+      return picks;
+    }
+
+    document.getElementById('drawOne').addEventListener('click', async ()=>{
+      const sel = document.getElementById('catSelect').value; if(!sel){ alert('ক্যাটাগরি সিলেক্ট করুন'); return }
+      const res = await spinAndPick(sel,1); if(res && res.length){ toast(`Picked: ${res[0]}`) }
+    });
+
+    document.getElementById('drawFive').addEventListener('click', async ()=>{
+      const sel = document.getElementById('catSelect').value; if(!sel){ alert('ক্যাটাগরি সিলেক্ট করুন'); return }
+      const res = await spinAndPick(sel,5); if(res && res.length){ toast(`Picked ${res.length} names`) }
+    });
+
+    document.getElementById('drawAll').addEventListener('click', async ()=>{
+      const sel = document.getElementById('catSelect').value; if(!sel){ alert('ক্যাটাগরি সিলেক্ট করুন'); return }
+      const state = loadState(); const c = state.categories[sel]; if(!c || c.pool.length===0){ alert('নিচে অপেক্ষমান কেউ নেই'); return }
+      // confirm
+      if(!confirm('সবগুলো প্লেয়ার একবারে ড্র করবেন? সিদ্ধান্ত পুনরুদ্ধার করা যাবে না।')) return;
+      await spinAndPick(sel, c.pool.length, Number(document.getElementById('speed').value));
+      toast('All picked');
+    });
+
+    document.getElementById('resetCat').addEventListener('click', ()=>{
+      const sel = document.getElementById('catSelect'); const cat = sel.value; if(!cat) return; if(!confirm('এই ক্যাটাগরির সবকিছু রিসেট করবেন?')) return;
+      const state = loadState(); state.categories[cat] = { pool:[], winners:[], history:[] }; saveState(state); renderLists(); toast('Category reset');
+    });
+
+    document.getElementById('resetAll').addEventListener('click', ()=>{ if(!confirm('পুরো অ্যাপ রিসেট করবেন?')) return; localStorage.removeItem(LS_KEY); renderCategoryOptions(); renderLists(); toast('All reset'); });
+
+    document.getElementById('importSample').addEventListener('click', ()=>{
+      const sel = document.getElementById('catSelect'); const cat = sel.value; if(!cat){ alert('প্রথমে ক্যাটাগরি তৈরি করুন'); return }
+      const sample = ['Player 1','Player 2','Player 3','Player 4','Player 5','Player 6']; document.getElementById('players').value = sample.join('\n');
+    });
+
+    // Export winners as CSV
+    document.getElementById('exportAll').addEventListener('click', ()=>{
+      const state = loadState(); let rows=[['Category','Position','Name','Timestamp']];
+      Object.keys(state.categories).forEach(cat=>{
+        const c = state.categories[cat]; c.winners.forEach((name,i)=>{ const hist = c.history.find(h=>h.name===name); rows.push([cat, i+1, name, hist?new Date(hist.t).toISOString():'']); });
+      });
+      const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""') }"`).join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv'}); const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='bdkiitians_winners.csv'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    // small toast
+    function toast(msg){ const el=document.createElement('div'); el.textContent=msg; el.style.position='fixed'; el.style.right='22px'; el.style.bottom='22px'; el.style.background='rgba(0,0,0,0.7)'; el.style.color='white'; el.style.padding='10px 14px'; el.style.borderRadius='10px'; el.style.boxShadow='0 6px 24px rgba(0,0,0,0.6)'; document.body.appendChild(el); setTimeout(()=>el.style.opacity='0',1800); setTimeout(()=>el.remove(),2200); }
+
+    // initial setup
+    function init(){ const state = loadState(); // if no categories, add a default one
+      if(Object.keys(state.categories).length===0){ state.categories['Football - Forwards']={pool:['Arafat Hossain','Rashed Ahmed','Sabbir Rahman'], winners:[], history:[]}; state.categories['Cricket - Batters']={pool:['Tanzim','Rafi','Monir'], winners:[], history:[]}; saveState(state); }
+      renderCategoryOptions(); renderLists();
+    }
+
+    init();
+
+    // expose a debug helper
+    window._lotteryDump = ()=>{ console.log(loadState()); alert('State logged to console') };
+  </script>
+</body>
+</html>
